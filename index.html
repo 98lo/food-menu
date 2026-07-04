@@ -1,0 +1,173 @@
+<!-- 页面头部、样式、body完全和离线版一致，只替换底部script -->
+<script>
+let currentMode = "normal";
+let heatStandard = {fatloss:0, normal:0, indulge:0};
+let foodRawPool = {};
+const el = {
+  bfFood: document.getElementById("breakfast-foods"),
+  bfStaple: document.getElementById("breakfast-staple"),
+  luFood: document.getElementById("lunch-foods"),
+  luStaple: document.getElementById("lunch-staple"),
+  diFood: document.getElementById("dinner-foods"),
+  diStaple: document.getElementById("dinner-staple"),
+  refreshBtn: document.getElementById("refresh"),
+  modeBtns: document.querySelectorAll(".mode-btn"),
+  gender: document.getElementById("gender"),
+  height: document.getElementById("height"),
+  weight: document.getElementById("weight"),
+  age: document.getElementById("age")
+};
+
+// 远程拉取Github Pages菜品库
+async function loadFoodPool(){
+  try{
+    // 替换成你自己Github Pages的food-library.js raw地址
+    const res = await fetch("https://xxx.github.io/仓库名/food-library.js");
+    const jsText = await res.text();
+    const script = document.createElement("script");
+    script.textContent = jsText;
+    document.body.appendChild(script);
+    foodRawPool = window.foodRawPool;
+    refreshAllMenu();
+  }catch(err){
+    alert("菜品库加载失败，请检查网络");
+  }
+}
+
+// 基础代谢计算
+function getBMR(gender, h, w, a){
+  h = Number(h); w = Number(w); a = Number(a);
+  return gender === "male" ? 10*w+6.25*h-5*a+5 : 10*w+6.25*h-5*a-161;
+}
+
+function calcAllHeatStandard(){
+  const g = el.gender.value;
+  const h = el.height.value.trim();
+  const w = el.weight.value.trim();
+  const a = el.age.value.trim();
+  if(!h||!w||!a){
+    alert("请完整填写身高、体重、年龄");
+    return false;
+  }
+  saveUserInfo();
+  const bmr = Math.round(getBMR(g,h,w,a));
+  let fat = Math.round(bmr * 1.2 - 400);
+  if(fat < 1000) fat = 1000;
+  const nor = Math.round(bmr * 1.45);
+  const ind = Math.round(bmr * 1.8);
+  heatStandard = {fatloss:fat, normal:nor, indulge:ind};
+  return true;
+}
+
+function saveUserInfo(){
+  const data = {
+    gender: el.gender.value,
+    h: el.height.value,
+    w: el.weight.value,
+    a: el.age.value
+  };
+  localStorage.setItem("userFoodInfo", JSON.stringify(data));
+}
+function loadUserInfo(){
+  const str = localStorage.getItem("userFoodInfo");
+  if(!str) return false;
+  const data = JSON.parse(str);
+  el.gender.value = data.gender;
+  el.height.value = data.h;
+  el.weight.value = data.w;
+  el.age.value = data.a;
+  return true;
+}
+
+function getTimeHeat(total){
+  return {
+    breakfast: Math.round(total * 0.3),
+    lunch: Math.round(total * 0.45),
+    dinner: Math.round(total * 0.25)
+  }
+}
+
+function randomPick(arr, num){
+  const copy = [...arr];
+  const res = [];
+  for(let i=0;i<num;i++){
+    const idx = Math.floor(Math.random() * copy.length);
+    res.push(copy.splice(idx,1)[0]);
+  }
+  return res;
+}
+
+function filterByMode(list, mode){
+  if(mode === "fatloss") return list.filter(item=>item.heat <= 180);
+  if(mode === "indulge") return list.filter(item=>item.heat >= 200);
+  return list;
+}
+
+function generateTimeCombo(timeKey, targetHeat, mode){
+  const pool = window.foodRawPool[timeKey];
+  const foodNum = timeKey === "lunch" ? 3 : 2;
+  let foods, staple, total;
+  for(let i=0;i<50;i++){
+    const foodPool = filterByMode(pool.foods, mode);
+    const staplePool = filterByMode(pool.staples, mode);
+    if(foodPool.length < foodNum || staplePool.length === 0) break;
+    foods = randomPick(foodPool, foodNum);
+    staple = randomPick(staplePool, 1)[0];
+    const foodSum = foods.reduce((s,i)=>s+i.heat,0);
+    total = foodSum + staple.heat;
+    if(Math.abs(total - targetHeat) <= 80) break;
+  }
+  return {foods, staple};
+}
+
+function buildAllDayMenu(){
+  const totalHeat = heatStandard[currentMode];
+  const tHeat = getTimeHeat(totalHeat);
+  const bf = generateTimeCombo("breakfast", tHeat.breakfast, currentMode);
+  const lu = generateTimeCombo("lunch", tHeat.lunch, currentMode);
+  const di = generateTimeCombo("dinner");
+  return {breakfast:bf, lunch:lu, dinner:di};
+}
+
+function renderFood(dom, arr){
+  dom.innerHTML = "";
+  arr.forEach(item=>{
+    dom.innerHTML += `
+      <div class="food-item">
+        <span class="food-name">${item.name}（${item.heat}千卡）</span>
+        ${item.url ? `<a class="link" target="_blank" href="${item.url}">教程→</a>` : ""}
+      </div>
+    `
+  })
+}
+function renderStaple(dom, s){
+  dom.innerHTML = `<span class="staple-text">🍞配套主食：${s.name}（${s.desc}，${s.heat}千卡）</span>`;
+}
+
+function refreshAllMenu(){
+  const ok = calcAllHeatStandard();
+  if(!ok) return;
+  const menu = buildAllDayMenu();
+  renderFood(el.bfFood, menu.breakfast.foods);
+  renderStaple(el.bfStaple, menu.breakfast.staple);
+  renderFood(el.luFood, menu.lunch.foods);
+  renderStaple(el.luStaple, menu.lunch.staple);
+  renderFood(el.diFood, menu.dinner.foods);
+  renderStaple(el.diStaple, menu.dinner.staple);
+}
+
+el.refreshBtn.onclick = refreshAllMenu;
+el.modeBtns.forEach(btn=>{
+  btn.onclick = ()=>{
+    el.modeBtns.forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMode = btn.dataset.type;
+    refreshAllMenu();
+  }
+})
+
+window.onload = ()=>{
+  loadUserInfo();
+  loadFoodPool(); // 打开页面自动拉取Github最新菜谱
+}
+</script>
