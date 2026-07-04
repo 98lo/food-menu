@@ -1,8 +1,230 @@
-<!-- 页面头部、样式、body完全和离线版一致，只替换底部script -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个性化三餐智能推荐器</title>
+<style>
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #a8d8ff, #e0c3fc);
+  padding: 24px 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.title {
+  font-size: 28px;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+}
+.tip {
+  color: #333;
+  opacity: 0.8;
+}
+.user-info-box{
+  background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,0.35);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+.info-row{
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap:12px;
+  margin-bottom:0;
+}
+.info-item label{
+  display:block;
+  margin-bottom:6px;
+  font-size:14px;
+}
+.info-item input, .info-item select{
+  width:100%;
+  padding:9px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  background:rgba(255,255,255,0.5);
+}
+.mode-box {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255,255,0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,0.35);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+.mode-btn {
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.4);
+  backdrop-filter: blur(6px);
+  transition: 0.2s ease;
+}
+.mode-btn.active {
+  background: #2563eb;
+  color: #fff;
+}
+.mode-btn:active {
+  transform: scale(0.95);
+}
+.time-block {
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,0.38);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 14px rgba(0,0,0.28);
+}
+.time-title {
+  font-size: 20px;
+  margin-bottom: 16px;
+  border-left: 5px solid #3671e9;
+  padding-left: 10px;
+  color: #111;
+}
+.food-list {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.food-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(255,255,0.3);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0.15);
+}
+.food-name {
+  font-size: 16px;
+}
+.staple-box {
+  padding: 10px 16px;
+  background: rgba(54, 113, 0.22);
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0.15);
+}
+.staple-text {
+  font-size: 15px;
+  color: #19499c;
+}
+.link {
+  color: #e64340;
+  text-decoration: none;
+  font-weight: 500;
+}
+.float-refresh {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(34, 181, 0.85);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+  box-shadow: 0 5px 16px rgba(0,0,0.35);
+  z-index: 999;
+}
+.float-refresh:active {
+  transform: scale(0.88);
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>个性化三餐智能推荐器</h1>
+  <p class="tip">修改身高体重年龄后点击右下角刷新自动更新热量与菜单</p>
+</div>
+
+<div class="user-info-box">
+  <div class="info-row">
+    <div class="info-item">
+      <label>性别</label>
+      <select id="gender">
+        <option value="male">男</option>
+        <option value="female">女</option>
+      </select>
+    </div>
+    <div class="info-item">
+      <label>身高(cm)</label>
+      <input type="number" id="height" placeholder="170" min="100" max="230">
+    </div>
+    <div class="info-item">
+      <label>体重(kg)</label>
+      <input type="number" id="weight" placeholder="60" min="20" max="300">
+    </div>
+    <div class="info-item">
+      <label>年龄</label>
+      <input type="number" id="age" placeholder="25" min="100">
+    </div>
+  </div>
+</div>
+
+<div class="mode-box">
+  <button class="mode-btn active" data-type="normal">正常均衡餐</button>
+  <button class="mode-btn" data-type="fatloss">减脂健康餐</button>
+  <button class="mode-btn" data-type="indulge">放纵小吃餐</button>
+</div>
+
+<div class="time-block">
+  <h2 class="time-title">🌅 早餐（2道副食 + 配套主食）</h2>
+  <div class="food-list" id="breakfast-foods"></div>
+  <div class="staple-box" id="breakfast-staple"></div>
+</div>
+
+<div class="time-block">
+  <h2 class="time-title">☀️ 午餐（3道副食 + 配套主食）</h2>
+  <div class="food-list" id="lunch-foods"></div>
+  <div class="staple-box" id="lunch-staple"></div>
+</div>
+
+<div class="time-block">
+  <h2 class="time-title">🌙 晚餐（2道副食 + 配套主食）</h2>
+  <div class="food-list" id="dinner-foods"></div>
+  <div class="staple-box" id="dinner-staple"></div>
+</div>
+
+<button class="float-refresh" id="refresh">刷新</button>
+
+<!-- 同域引入，GitHub Pages同源不会跨域报错 -->
+<script src="./food-library.js"></script>
 <script>
 let currentMode = "normal";
 let heatStandard = {fatloss:0, normal:0, indulge:0};
-let foodRawPool = {};
 const el = {
   bfFood: document.getElementById("breakfast-foods"),
   bfStaple: document.getElementById("breakfast-staple"),
@@ -18,28 +240,13 @@ const el = {
   age: document.getElementById("age")
 };
 
-// 远程拉取Github Pages菜品库
-async function loadFoodPool(){
-  try{
-    // 替换成你自己Github Pages的food-library.js raw地址
-    const res = await fetch("https://xxx.github.io/仓库名/food-library.js");
-    const jsText = await res.text();
-    const script = document.createElement("script");
-    script.textContent = jsText;
-    document.body.appendChild(script);
-    foodRawPool = window.foodRawPool;
-    refreshAllMenu();
-  }catch(err){
-    alert("菜品库加载失败，请检查网络");
-  }
-}
-
 // 基础代谢计算
 function getBMR(gender, h, w, a){
   h = Number(h); w = Number(w); a = Number(a);
   return gender === "male" ? 10*w+6.25*h-5*a+5 : 10*w+6.25*h-5*a-161;
 }
 
+// 计算三档热量并自动保存
 function calcAllHeatStandard(){
   const g = el.gender.value;
   const h = el.height.value.trim();
@@ -59,6 +266,7 @@ function calcAllHeatStandard(){
   return true;
 }
 
+// 本地存储用户身体数据
 function saveUserInfo(){
   const data = {
     gender: el.gender.value,
@@ -79,6 +287,7 @@ function loadUserInfo(){
   return true;
 }
 
+// 三餐热量分配
 function getTimeHeat(total){
   return {
     breakfast: Math.round(total * 0.3),
@@ -87,6 +296,7 @@ function getTimeHeat(total){
   }
 }
 
+// 随机不重复抽取菜品
 function randomPick(arr, num){
   const copy = [...arr];
   const res = [];
@@ -97,12 +307,14 @@ function randomPick(arr, num){
   return res;
 }
 
+// 按餐型过滤热量
 function filterByMode(list, mode){
   if(mode === "fatloss") return list.filter(item=>item.heat <= 180);
   if(mode === "indulge") return list.filter(item=>item.heat >= 200);
   return list;
 }
 
+// 生成单时段搭配
 function generateTimeCombo(timeKey, targetHeat, mode){
   const pool = window.foodRawPool[timeKey];
   const foodNum = timeKey === "lunch" ? 3 : 2;
@@ -120,15 +332,17 @@ function generateTimeCombo(timeKey, targetHeat, mode){
   return {foods, staple};
 }
 
+// 生成完整一日三餐
 function buildAllDayMenu(){
   const totalHeat = heatStandard[currentMode];
   const tHeat = getTimeHeat(totalHeat);
   const bf = generateTimeCombo("breakfast", tHeat.breakfast, currentMode);
   const lu = generateTimeCombo("lunch", tHeat.lunch, currentMode);
-  const di = generateTimeCombo("dinner");
+  const di = generateTimeCombo("dinner", tHeat.dinner);
   return {breakfast:bf, lunch:lu, dinner:di};
 }
 
+// 渲染副食
 function renderFood(dom, arr){
   dom.innerHTML = "";
   arr.forEach(item=>{
@@ -140,10 +354,12 @@ function renderFood(dom, arr){
     `
   })
 }
+// 渲染主食
 function renderStaple(dom, s){
   dom.innerHTML = `<span class="staple-text">🍞配套主食：${s.name}（${s.desc}，${s.heat}千卡）</span>`;
 }
 
+// 全局刷新
 function refreshAllMenu(){
   const ok = calcAllHeatStandard();
   if(!ok) return;
@@ -156,6 +372,7 @@ function refreshAllMenu(){
   renderStaple(el.diStaple, menu.dinner.staple);
 }
 
+// 绑定事件
 el.refreshBtn.onclick = refreshAllMenu;
 el.modeBtns.forEach(btn=>{
   btn.onclick = ()=>{
@@ -166,8 +383,11 @@ el.modeBtns.forEach(btn=>{
   }
 })
 
+// 页面加载完成执行
 window.onload = ()=>{
   loadUserInfo();
-  loadFoodPool(); // 打开页面自动拉取Github最新菜谱
+  refreshAllMenu();
 }
 </script>
+</body>
+</html>
